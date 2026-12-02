@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PEPSI-MAN</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+
+<body>
+  <div id="app"></div>
+
+  <!-- Efectos de pantalla (Turbo y Daño) -->
+  <div id="speed-lines" class="hidden"></div>
+  <div id="damage-flash" class="hidden"></div>
+
+  <!-- HUD en partida -->
+  <div id="hud" class="hidden">
+    <div class="hud-row">
+      <div class="hud-left">
+        <div id="hud-level-name">NIVEL 1</div>
+        <div id="hud-cans">🥫 <span id="cans">0</span> <small>/ <span id="cans-total">0</span></small></div>
+      </div>
+      <div class="hud-center">
+        <div id="hud-score">PUNTOS <span id="score">0</span></div>
+        <div id="hud-time">⏱ <span id="time">00:00.0</span></div>
+      </div>
+      <div class="hud-right">
+        <div id="hud-lives"></div>
+        <button id="btn-hud-mute" title="Silenciar Audio (M)">🔊</button>
+        <button id="btn-hud-pause" title="Pausa (P / Esc)">⏸</button>
+      </div>
+    </div>
+
+    <div class="hud-bars">
+      <div id="turbo-wrap">
+        <div id="turbo-bar"></div>
+        <span id="turbo-label">TURBO (Shift)</span>
+      </div>
+      <div id="progress-wrap">
+        <div id="progress-bar"></div>
+        <span id="progress-label">META 0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cuenta regresiva 3-2-1-¡CORRE! y avisos flotantes -->
+  <div id="countdown" class="hidden">3</div>
+  <div id="toast" class="hidden"></div>
+
+  <div id="help" class="hidden">A/D o ←/→ mover · Espacio/W/↑ saltar · S/↓ deslizar · Shift turbo · M audio · P pausa ·
+    F1 colisiones</div>
+
+  <!-- Pantallas de Menú, Selección de Nivel, Pausa, Resultados, Game Over y Créditos -->
+  <div id="screens">
+    <!-- Menú Principal -->
+    <div id="screen-menu" class="screen-panel">
+      <!-- <div class="emblem-badge">🥫</div> -->
+      <h1 class="game-logo">PEPSI-MAN</h1>
+      <div class="menu-buttons">
+        <button id="btn-play-now" class="btn primary">▶ ¡JUGAR AHORA!</button>
+        <button id="btn-open-levels" class="btn">🗺️ SELECCIONAR NIVEL</button>
+        <button id="btn-open-credits" class="btn">🎮 CONTROLES Y CRÉDITOS</button>
+      </div>
+    </div>
+
+    <!-- Selección de Nivel -->
+    <div id="screen-levels" class="screen-panel hidden">
+      <h2>SELECCIÓN DE NIVEL</h2>
+      <div id="level-cards" class="level-cards"></div>
+      <div class="menu-buttons row">
+        <button id="btn-unlock-all" class="btn small">🔓 Desbloquear Nivel 2</button>
+        <button id="btn-levels-back" class="btn">⬅ Volver</button>
+      </div>
+    </div>
+
+    <!-- Pausa -->
+    <div id="screen-pause" class="screen-panel hidden">
+      <h2>PAUSA</h2>
+      <p class="subtitle" id="pause-level-title"></p>
+      <div class="menu-buttons">
+        <button id="btn-resume" class="btn primary">▶ Continuar (P / Esc)</button>
+        <button id="btn-pause-restart" class="btn">🔄 Reiniciar Nivel (R)</button>
+        <button id="btn-pause-menu" class="btn">🏠 Menú Principal</button>
+      </div>
+    </div>
+
+    <!-- Resultados (Nivel Completado) -->
+    <div id="screen-results" class="screen-panel hidden">
+      <h2>¡NIVEL COMPLETADO!</h2>
+      <div id="results-new-best" class="new-best hidden">★ ¡NUEVO RÉCORD! ★</div>
+      <div class="results-grid">
+        <div class="rank-box">
+          <div class="rank-label">RANGO</div>
+          <div id="res-rank" class="rank-letter">S</div>
+        </div>
+        <div class="stats-table">
+          <div><span>Latas:</span> <b id="res-cans">0 / 0</b></div>
+          <div><span>Tiempo:</span> <b id="res-time">00:00.0</b></div>
+          <div><span>Bonus Tiempo:</span> <b id="res-time-bonus">+0</b></div>
+          <div><span>Bonus Vidas:</span> <b id="res-life-bonus">+0</b></div>
+          <div class="total-row"><span>PUNTAJE TOTAL:</span> <b id="res-total">0</b></div>
+        </div>
+      </div>
+      <div class="menu-buttons">
+        <button id="btn-next-level" class="btn primary">⏭ Siguiente Nivel</button>
+        <button id="btn-results-retry" class="btn">🔄 Repetir Nivel (R)</button>
+        <button id="btn-results-menu" class="btn">🏠 Menú Principal</button>
+      </div>
+    </div>
+
+    <!-- Game Over -->
+    <div id="screen-gameover" class="screen-panel hidden">
+      <h2 class="danger">¡GAME OVER!</h2>
+      <p id="gameover-text" class="subtitle"></p>
+      <div class="menu-buttons">
+        <button id="btn-gameover-retry" class="btn primary">🔄 Reintentar Nivel (R)</button>
+        <button id="btn-gameover-menu" class="btn">🏠 Menú Principal</button>
+      </div>
+    </div>
+
+    <!-- Controles y Créditos -->
+    <div id="screen-credits" class="screen-panel hidden">
+      <h2>CONTROLES Y CRÉDITOS</h2>
+      <div class="credits-box">
+        <p><b>A / D</b> o <b>← / →</b> : Moverse a los lados</p>
+        <p><b>Espacio / W / ↑</b> : Saltar (mantén presionado para salto alto)</p>
+        <p><b>S / ↓</b> : Deslizarse por debajo / Caída rápida en el aire</p>
+        <p><b>Shift</b> : Activar Turbo (velocidad ×1.5, puntos ×2 e imán de latas)</p>
+        <p><b>P / Esc</b> : Pausa · <b>R</b> : Reinicio rápido · <b>F1</b> : Ver colisiones</p>
+        <hr />
+        <p class="small-credit">
+          Motor 3D en <b>Three.js (WebGL)</b> con física cinemática propia a 120 Hz.<br />
+          Modelo 3D riggeado importado en formato <b>glTF binario</b> (<code>model/pepsiman.glb</code>).
+        </p>
+      </div>
+      <div class="menu-buttons">
+        <button id="btn-credits-back" class="btn primary">⬅ Volver al Menú</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+
+</html>

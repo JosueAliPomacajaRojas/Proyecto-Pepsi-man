@@ -1,0 +1,59 @@
+// Constantes de física, cámara y reglas de juego (ver GAME_DESIGN.md §1, §3.1 y §6)
+export const PHYS = {
+  FIXED_DT: 1 / 120,
+  GRAVITY: -32,
+  FALL_MULT: 1.6,
+  JUMP_VELOCITY: 12,
+  JUMP_CUT_MULT: 0.5,
+  COYOTE_TIME: 0.10,
+  JUMP_BUFFER: 0.12,
+  FAST_FALL_SPEED: -20,
+  LATERAL_MAX_SPEED: 9,
+  LATERAL_ACCEL: 60,
+  LATERAL_DECEL: 50,
+  RUN_ACCEL: 0.15,
+  RUN_SPEED_MAX: 24,
+  TURBO_MULT: 1.5,
+  TURBO_DURATION: 3.0,
+  TURBO_MAGNET_RADIUS: 2.4,
+  SLIDE_DURATION: 0.7,
+  INVULN_TIME: 1.5,
+  STUMBLE_TIME: 0.8,
+  STEP_TOLERANCE: 0.22,
+  FALL_LIMIT_Y: -2.6,
+};
+
+export const PLAYER_BOX = {
+  HALF_W: 0.4,
+  HALF_D: 0.3,
+  STAND_H: 1.8,
+  SLIDE_H: 0.8,
+};
+
+export const CAMERA = {
+  OFFSET: [0, 3.2, 6.5],
+  LOOK_AHEAD: 4,
+  FOV: 65,
+  FOV_TURBO: 78,
+  SMOOTH: 8,
+};
+
+export const COLORS = {
+  YELLOW: 0xFFD100,
+  BLUE: 0x0033A0,
+  RED: 0xE4002B,
+  WHITE: 0xFFFFFF,
+};
+
+export const GAME = {
+  CAN_POINTS: 10,
+  GOLD_CAN_POINTS: 100,
+  CANS_PER_LIFE: 100,
+  MAX_LIVES: 5,
+  START_LIVES: 3,
+  TURBO_PER_CAN: 5,
+  TURBO_PER_GOLD_CAN: 30,
+  TIME_BONUS_PER_SEC: 25,
+  LIFE_BONUS: 100,
+  STORAGE_KEY: 'inkaman_save_v1',
+};
